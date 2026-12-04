@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>광주 펫무브 펫택시 실시간 요금 계산기</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  }
+
+  body {
+    background-color: #0b0e17;
+    background-image: 
+      radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.35) 0%, transparent 45%),
+      radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.28) 0%, transparent 45%);
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 16px 14px 50px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 20px 14px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(6, 182, 212, 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .section-title span.tag {
+    font-size: 11px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .map-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .map-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .btn-kakao { background: #fee500; color: #191919; }
+  .btn-naver { background: #03c75a; color: #ffffff; }
+
+  .distance-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .distance-input-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  input[type="number"] {
+    width: 85px;
+    background: transparent;
+    border: none;
+    color: #38bdf8;
+    font-size: 26px;
+    font-weight: 900;
+    text-align: right;
+    outline: none;
+  }
+
+  .unit {
+    font-size: 15px;
+    font-weight: bold;
+    color: #94a3b8;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    height: 8px;
+    cursor: pointer;
+  }
+
+  .quick-km {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .km-chip {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 7px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  .option-item.active {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.4), rgba(6, 182, 212, 0.35));
+    border-color: #38bdf8;
+  }
+
+  .opt-info strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  .opt-info span {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.3;
+    display: block;
+  }
+
+  .opt-price {
+    font-size: 13px;
+    font-weight: bold;
+    color: #fbbf24;
+    white-space: nowrap;
+    margin-left: 8px;
+  }
+
+  .route-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .text-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 12px;
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.99));
+    border: 2px solid #38bdf8;
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 8px;
+  }
+
+  .result-header {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+
+  .calc-detail {
+    font-size: 12px;
+    color: #38bdf8;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .total-price {
+    font-size: 32px;
+    font-weight: 900;
+    color: #fbbf24;
+    margin-bottom: 14px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #7c3aed, #2563eb, #06b6d4);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .copy-btn {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #38bdf8;
+    border-radius: 14px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="badge">광산구청 정식 등록 · 유상운송보험 가입</div>
+    <h1 id="shopTitle">광주 펫무브 펫택시</h1>
+    <p>미터기 없는 투명한 사전 정액제<br>거리와 옵션을 선택하면 예상 요금이 바로 계산됩니다</p>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>1. 예상 이동 거리(km) 입력</span>
+      <span class="tag">기본 3km 12,000원</span>
+    </div>
+
+    <div class="map-links">
+      <a href="https://kakao.com" target="_blank" class="map-btn btn-kakao">🗺️ 카카오맵 거리확인</a>
+      <a href="https://naver.com" target="_blank" class="map-btn btn-naver">🧭 네이버지도 거리확인</a>
+    </div>
+
+    <div class="distance-box">
+      <span style="font-size:14px; font-weight:bold; color:#cbd5e1;">총 주행거리</span>
+      <div class="distance-input-wrap">
+        <input type="number" id="kmInput" value="5" min="1" max="500" step="0.5">
+        <span class="unit">km</span>
+      </div>
+    </div>
+
+    <input type="range" id="kmSlider" min="1" max="100" value="5" step="1">
+
+    <div class="quick-km">
+      <button type="button" class="km-chip" data-km="3">기본 3km</button>
+      <button type="button" class="km-chip" data-km="5">수완↔첨단 5km</button>
+      <button type="button" class="km-chip" data-km="12">광산↔상무 12km</button>
+      <button type="button" class="km-chip" data-km="25">광주↔나주 25km</button>
+      <button type="button" class="km-chip" data-km="75">광주↔순천 75km</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>2. 맞춤 케어 옵션 선택</span>
+      <span class="tag">중복 선택 가능</span>
+    </div>
+
+    <div class="option-list">
+      <div class="option-item" id="opt1">
+        <div class="opt-info">
+          <strong>🐶 보호자 미동승 (단독 픽업·드롭)</strong>
+          <span>유치원·미용실 등 아이만 안전 픽업 & 사진 전송</span>
+        </div>
+        <div class="opt-price">+3,000원</div>
+      </div>
+
+      <div class="option-item" id="opt2">
+        <div class="opt-info">
+          <strong>🐕 중·대형견(15kg 이상) 또는 다둥이</strong>
+          <span>넓은 SUV 공간 세팅 및 전용 특수 소독 관리</span>
+        </div>
+        <div class="opt-price">+3,000원</div>
+      </div>
+
+      <div class="option-item" id="optNight">
+        <div class="opt-info">
+          <strong>🌙 심야·새벽 운행 (22:00 ~ 06:00)</strong>
+          <span>24시 응급 동물병원 및 야간 이동 할증 (30%)</span>
+        </div>
+        <div class="opt-price">+30%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>3. 예약 정보 (선택 입력)</span>
+      <span class="tag">문자·카톡 자동완성</span>
+    </div>
+    <div class="route-inputs">
+      <input type="text" id="startAddr" class="text-input" placeholder="출발지 (예: 수완지구 OO아파트)">
+      <input type="text" id="endAddr" class="text-input" placeholder="도착지 (예: 첨단 OO동물병원)">
+      <input type="text" id="petInfo" class="text-input" placeholder="견종/희망시간 (예: 푸들 4kg / 내일 오전 10시)">
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div class="result-header">예상 총 운임 (통행료 별도)</div>
+    <div class="calc-detail" id="calcDetail">기본 3km(12,000원) + 추가 2km(2,400원)</div>
+    <div class="total-price" id="totalPrice">14,400원</div>
+    <div class="btn-group">
+      <button type="button" class="submit-btn" id="smsBtn">📩 계산된 요금으로 바로 문자 예약하기</button>
+      <button type="button" class="copy-btn" id="copyBtn">📋 견적 내용 복사하기 (카톡 문의용)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ================= [본인 정보로 수정하세요] =================
+  const SHOP_NAME = "광주 펫무브 펫택시"; 
+  const DRIVER_PHONE = "01012345678";    
+  // ===========================================================
+
+  const BASE_KM = 3;
+  const BASE_PRICE = 12000;
+  const EXTRA_PER_KM = 1200;
+
+  document.getElementById('shopTitle').innerText = SHOP_NAME;
+
+  const kmInput = document.getElementById('kmInput');
+  const kmSlider = document.getElementById('kmSlider');
+  const opt1 = document.getElementById('opt1');
+  const opt2 = document.getElementById('opt2');
+  const optNight = document.getElementById('optNight');
+
+  function getMessageText() {
+    const km = kmInput.value;
+    const price = document.getElementById('totalPrice').innerText;
+    const start = document.getElementById('startAddr').value || "미입력";
+    const end = document.getElementById('endAddr').value || "미입력";
